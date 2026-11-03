@@ -1048,9 +1048,233 @@
       object-fit: contain;
       display: block;
     }
+
+    /* ============================================================
+       POLESAN REVISI 14 (sinkron dengan app React)
+       Judul gradien, aksen kartu, bilah progres, reveal bertahap,
+       akordeon mulus, orb tambahan, gelembung bening.
+       ============================================================ */
+
+    /* Judul hero gradien lembut */
+    .title-main {
+      background: linear-gradient(180deg, #ffffff 28%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Kartu dokumen: angkat saat hover + aksen garis kiri */
+    .glass-subcard {
+      position: relative;
+    }
+
+    .glass-subcard::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #a855f7, #6366f1);
+      opacity: 0;
+      transform: scaleY(0.4);
+      transform-origin: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .glass-subcard:hover::before {
+      opacity: 0.9;
+      transform: scaleY(1);
+    }
+
+    .glass-subcard:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Bilah progres gulir di puncak halaman */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    .scroll-progress__bar {
+      height: 100%;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #a855f7, #6366f1, #22d3ee);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
+      will-change: transform;
+    }
+
+    /* Reveal bertahap setelah layar pembuka selesai */
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .content-reveal .reveal {
+      opacity: 0;
+    }
+
+    .content-reveal.is-revealed .reveal {
+      animation: revealUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Penundaan bertahap per bagian (anak ke-N dari .container) */
+    .content-reveal.is-revealed > *:nth-child(1) { animation-delay: 0.06s; }
+    .content-reveal.is-revealed > *:nth-child(2) { animation-delay: 0.16s; }
+    .content-reveal.is-revealed > *:nth-child(3) { animation-delay: 0.26s; }
+    .content-reveal.is-revealed > *:nth-child(4) { animation-delay: 0.36s; }
+    .content-reveal.is-revealed > *:nth-child(5) { animation-delay: 0.46s; }
+    .content-reveal.is-revealed > *:nth-child(6) { animation-delay: 0.56s; }
+
+    /* Bagian yang memuat elemen sticky (bilah pencarian):
+       cukup fade, tanpa transform agar sticky tidak rusak */
+    .content-reveal.is-revealed .reveal--soft {
+      animation-name: pageFadeIn;
+      animation-fill-mode: both;
+    }
+
+    /* Akordeon: buka/tutup dengan tinggi mulus (grid-rows 0fr -> 1fr).
+       .accordion-content dibungkus .accordion-grid oleh JS saat load. */
+    .accordion-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    details[open] .accordion-grid {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-grid > .accordion-content {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Orb tambahan agar latar lebih hidup (warna tetap sama) */
+    .orb-4 {
+      bottom: -120px;
+      left: 30%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.32), rgba(147, 51, 234, 0.22));
+      animation: orbFloat3 26s ease-in-out infinite;
+    }
+
+    .orb-5 {
+      top: 6%;
+      left: 45%;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.26), rgba(37, 99, 235, 0.2));
+      animation: orbFloat4 19s ease-in-out infinite;
+    }
+
+    @keyframes orbFloat3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(60px, 40px) scale(1.18); }
+      66% { transform: translate(-40px, -50px) scale(0.92); }
+    }
+
+    @keyframes orbFloat4 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-55px, 45px) scale(1.2); }
+    }
+
+    /* Lapisan mesh kedua, bergerak berlawanan arah */
+    .liquid-background__layer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(-45deg, #090a18, #180e29, #0d1b2a, #161032, #0b192c);
+      background-size: 400% 400%;
+      animation: liquidFlow 13s ease infinite reverse;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Gelembung bening: morph bentuk + gerak acak.
+       Jalur & batas skala diacak per gelembung oleh JS (CSS variables),
+       delay negatif membuat tiap gelembung mulai dari fase berbeda. */
+    @keyframes bubbleWander {
+      0%, 100% { translate: 0 0; }
+      25% { translate: var(--x1, 40px) var(--y1, -40px); }
+      50% { translate: var(--x2, -50px) var(--y2, 30px); }
+      75% { translate: var(--x3, 30px) var(--y3, 50px); }
+    }
+
+    @keyframes bubblePulse {
+      0%, 100% { scale: 1; }
+      30% { scale: var(--p1, 0.8); }
+      65% { scale: var(--p2, 1.15); }
+    }
+
+    @keyframes bubbleTwist {
+      0%, 100% { rotate: 0deg; }
+      50% { rotate: var(--tw, 12deg); }
+    }
+
+    @keyframes bubbleMorph {
+      0%, 100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+      20% { border-radius: 40% 60% 65% 35% / 45% 40% 60% 55%; }
+      40% { border-radius: 68% 32% 42% 58% / 38% 62% 40% 60%; }
+      60% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+      80% { border-radius: 55% 45% 32% 68% / 62% 35% 65% 38%; }
+    }
+
+    .morph-bubble {
+      position: absolute;
+      display: block;
+      border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05) 34%, transparent 62%),
+        radial-gradient(circle at 68% 76%, rgba(168, 85, 247, 0.14), transparent 58%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.07), 0 0 26px rgba(168, 85, 247, 0.06);
+      animation-name: bubbleWander, bubblePulse, bubbleTwist, bubbleMorph;
+      animation-timing-function: ease-in-out, ease-in-out, ease-in-out, ease-in-out;
+      animation-iteration-count: infinite, infinite, infinite, infinite;
+      will-change: translate, scale, rotate, border-radius;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb-4,
+      .orb-5,
+      .liquid-background__layer,
+      .morph-bubble {
+        animation: none !important;
+      }
+
+      .content-reveal .reveal {
+        opacity: 1 !important;
+        animation: none !important;
+      }
+
+      .scroll-progress,
+      .accordion-grid {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
+
+  <!-- BILAH PROGRES GULIR -->
+  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress__bar" id="scrollProgress"></div></div>
 
   <!-- ============ LAYAR PEMBUKA ============ -->
   <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Memuat halaman JDIH Senat Mahasiswa">
@@ -1101,9 +1325,12 @@
 
   <!-- FLUID LIQUID BACKGROUND -->
   <div class="liquid-background">
+    <div class="liquid-background__layer" aria-hidden="true"></div>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
+    <div class="orb orb-4" aria-hidden="true"></div>
+    <div class="orb orb-5" aria-hidden="true"></div>
   </div>
 
   <div class="container">
@@ -1746,8 +1973,15 @@
       var btn = document.getElementById('backToTop');
       if (!btn) return;
 
+      var progress = document.getElementById('scrollProgress');
+
       var onScroll = function () {
         btn.classList.toggle('is-visible', window.scrollY > 480);
+        if (progress) {
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+          progress.style.transform = 'scaleX(' + p + ')';
+        }
       };
 
       onScroll();
@@ -1775,6 +2009,72 @@
           handleSearch();
         }
       });
+    })();
+
+    // POLESAN REVISI 14: akordeon mulus, gelembung bening, reveal bertahap
+    (function () {
+      // 1. Bungkus isi setiap akordeon agar tingginya bisa dianimasikan
+      document.querySelectorAll('.accordion-content').forEach(function (content) {
+        if (content.parentNode && content.parentNode.classList.contains('accordion-grid')) return;
+        var grid = document.createElement('div');
+        grid.className = 'accordion-grid';
+        content.parentNode.insertBefore(grid, content);
+        grid.appendChild(content);
+      });
+
+      // 2. Gelembung bening: ukuran, posisi, jalur, dan bentuk diacak per gelembung
+      var bg = document.querySelector('.liquid-background');
+      if (bg) {
+        var rnd = function (min, max) { return min + Math.random() * (max - min); };
+        for (var i = 0; i < 12; i++) {
+          var bubble = document.createElement('span');
+          bubble.className = 'morph-bubble';
+          var size = rnd(38, 160);
+          bubble.style.width = size + 'px';
+          bubble.style.height = size + 'px';
+          bubble.style.left = rnd(-4, 92) + '%';
+          bubble.style.top = rnd(-4, 92) + '%';
+          bubble.style.opacity = rnd(0.12, 0.38);
+          bubble.style.animationDuration =
+            rnd(16, 32) + 's, ' + rnd(5, 11) + 's, ' + rnd(9, 18) + 's, ' + rnd(7, 15) + 's';
+          bubble.style.animationDelay =
+            -rnd(0, 24) + 's, ' + -rnd(0, 9) + 's, ' + -rnd(0, 14) + 's, ' + -rnd(0, 12) + 's';
+          bubble.style.setProperty('--x1', rnd(-160, 160) + 'px');
+          bubble.style.setProperty('--y1', rnd(-160, 160) + 'px');
+          bubble.style.setProperty('--x2', rnd(-160, 160) + 'px');
+          bubble.style.setProperty('--y2', rnd(-160, 160) + 'px');
+          bubble.style.setProperty('--x3', rnd(-160, 160) + 'px');
+          bubble.style.setProperty('--y3', rnd(-160, 160) + 'px');
+          bubble.style.setProperty('--p1', rnd(0.55, 0.95));
+          bubble.style.setProperty('--p2', rnd(1.05, 1.35));
+          bubble.style.setProperty('--tw', rnd(-24, 24) + 'deg');
+          bg.appendChild(bubble);
+        }
+      }
+
+      // 3. Reveal bertahap: tandai anak-anak .container, aktifkan saat boot selesai.
+      //    Bagian yang memuat elemen sticky cukup fade (tanpa transform).
+      var container = document.querySelector('.container');
+      if (!container) return;
+      container.classList.add('content-reveal');
+      Array.prototype.forEach.call(container.children, function (el) {
+        var hasSticky = getComputedStyle(el).position === 'sticky';
+        if (!hasSticky) {
+          Array.prototype.some.call(el.querySelectorAll('*'), function (d) {
+            if (getComputedStyle(d).position === 'sticky') { hasSticky = true; return true; }
+            return false;
+          });
+        }
+        el.classList.add('reveal');
+        if (hasSticky) el.classList.add('reveal--soft');
+      });
+      window.__revealContent = function () {
+        container.classList.add('is-revealed');
+      };
+      // Pengguna minim gerakan: langsung tampilkan (CSS reduce juga menjamin)
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.__revealContent();
+      }
     })();
 
     // Layar pembuka: progres 0 -> 100 lalu tutup
@@ -1881,6 +2181,8 @@
             document.body.style.overflow = '';
             document.body.classList.remove('is-booting');
             if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
+            // Emblem sudah mendarat: bangunkan reveal bertahap halaman
+            if (typeof window.__revealContent === 'function') window.__revealContent();
           }, EXIT_MS);
         }, 170);
       };

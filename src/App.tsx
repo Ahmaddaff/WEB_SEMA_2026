@@ -50,6 +50,102 @@ const CATEGORY_LOGOS: Record<string, string> = {
 };
 
 /**
+ * Gelembung bening yang bentuknya berubah-ubah (morph) dan bergerak
+ * acak ke sekeliling halaman. Jalur tiap gelembung diacak SEKALI saat
+ * mount (useMemo), lalu dianimasikan murni lewat CSS:
+ * - bubbleWander : translasi acak via CSS variables (--x1..--y3)
+ * - bubbleMorph  : perubahan border-radius (bentuk blob)
+ * Delay negatif membuat tiap gelembung mulai dari fase berbeda,
+ * sehingga gerakannya tidak terlihat serempak.
+ */
+const BUBBLE_COUNT = 12;
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+type MorphBubble = {
+  id: number;
+  size: number;
+  left: number;
+  top: number;
+  opacity: number;
+  wanderDur: number;
+  wanderDelay: number;
+  pulseDur: number;
+  pulseDelay: number;
+  twistDur: number;
+  twistDelay: number;
+  morphDur: number;
+  morphDelay: number;
+  path: { x1: number; y1: number; x2: number; y2: number; x3: number; y3: number };
+  /** Batas nafas skala: p1 = titik mengecil, p2 = titik membesar */
+  pulse: { p1: number; p2: number };
+  /** Kemiringan maksimum (derajat) untuk kesan abstrak */
+  tw: number;
+};
+
+function makeBubbles(): MorphBubble[] {
+  return Array.from({ length: BUBBLE_COUNT }, (_, id) => ({
+    id,
+    size: rand(38, 160),
+    left: rand(-4, 92),
+    top: rand(-4, 92),
+    opacity: rand(0.12, 0.38),
+    wanderDur: rand(16, 32),
+    wanderDelay: -rand(0, 24),
+    pulseDur: rand(5, 11),
+    pulseDelay: -rand(0, 9),
+    twistDur: rand(9, 18),
+    twistDelay: -rand(0, 14),
+    morphDur: rand(7, 15),
+    morphDelay: -rand(0, 12),
+    path: {
+      x1: rand(-160, 160),
+      y1: rand(-160, 160),
+      x2: rand(-160, 160),
+      y2: rand(-160, 160),
+      x3: rand(-160, 160),
+      y3: rand(-160, 160),
+    },
+    pulse: { p1: rand(0.55, 0.95), p2: rand(1.05, 1.35) },
+    tw: rand(-24, 24),
+  }));
+}
+
+function MorphBubbles() {
+  const bubbles = useMemo(makeBubbles, []);
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      {bubbles.map((b) => (
+        <span
+          key={b.id}
+          className="morph-bubble"
+          style={
+            {
+              width: b.size,
+              height: b.size,
+              left: `${b.left}%`,
+              top: `${b.top}%`,
+              opacity: b.opacity,
+              animationDuration: `${b.wanderDur}s, ${b.pulseDur}s, ${b.twistDur}s, ${b.morphDur}s`,
+              animationDelay: `${b.wanderDelay}s, ${b.pulseDelay}s, ${b.twistDelay}s, ${b.morphDelay}s`,
+              '--x1': `${b.path.x1}px`,
+              '--y1': `${b.path.y1}px`,
+              '--x2': `${b.path.x2}px`,
+              '--y2': `${b.path.y2}px`,
+              '--x3': `${b.path.x3}px`,
+              '--y3': `${b.path.y3}px`,
+              '--p1': `${b.pulse.p1}`,
+              '--p2': `${b.pulse.p2}`,
+              '--tw': `${b.tw}deg`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
  * Keliling cincin progres preloader (r = 78 pada viewBox 168x168).
  * Dipakai untuk menghitung stroke-dashoffset dari persentase.
  */
@@ -71,6 +167,7 @@ export default function App() {
   const [isCopiedToast, setIsCopiedToast] = useState(false);
   const [copiedContactToast, setCopiedContactToast] = useState<string | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // ---- Layar pembuka (preloader) ----
@@ -199,9 +296,14 @@ export default function App() {
     return () => flight.cancel();
   }, [bootExiting]);
 
-  // Tombol "kembali ke atas" muncul setelah menggulir cukup jauh
+  // Tombol "kembali ke atas" + bilah progres gulir
   useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 480);
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 480);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -371,9 +473,18 @@ export default function App() {
       )}
 
       <div className="relative min-h-screen w-full bg-[#080915] text-slate-100 overflow-x-hidden pb-16 selection:bg-purple-500/30 selection:text-purple-200">
+      {/* Bilah progres gulir di puncak halaman */}
+      <div className="scroll-progress" aria-hidden="true">
+        <div className="scroll-progress__bar" style={{ transform: `scaleX(${scrollProgress})` }} />
+      </div>
+
       {/* Liquid Fluid Background Mesh & Glowing Ambient Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute inset-0 animate-liquid-bg opacity-75" />
+        <div
+          className="absolute inset-0 animate-liquid-bg opacity-40"
+          style={{ animationDuration: '13s', animationDirection: 'reverse' }}
+        />
         
         {/* Floating Fluid Glass Orbs */}
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-gradient-to-tr from-purple-700/35 to-indigo-600/30 blur-[100px] animate-orb-1" />
@@ -381,15 +492,23 @@ export default function App() {
         <div className="absolute top-2/3 left-1/4 w-[420px] h-[420px] rounded-full bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 blur-[120px] animate-orb-3" />
         <div className="absolute bottom-10 right-10 w-96 h-96 rounded-full bg-gradient-to-t from-cyan-600/20 to-blue-800/20 blur-[100px] animate-pulse-glow" />
 
+        {/* Orbs tambahan agar latar lebih hidup (palet warna tetap sama) */}
+        <div className="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-gradient-to-tr from-indigo-500/25 to-purple-600/25 blur-[110px] animate-orb-4" />
+        <div className="absolute top-8 left-1/2 w-64 h-64 rounded-full bg-gradient-to-br from-cyan-500/20 to-blue-600/20 blur-[120px] animate-orb-5" />
+        <div className="absolute top-1/2 right-1/4 w-80 h-80 rounded-full bg-gradient-to-r from-fuchsia-600/18 to-violet-600/18 blur-[130px] animate-orb-4" />
+
+        {/* Gelembung bening: bentuk berubah-ubah + gerak acak */}
+        <MorphBubbles />
+
         {/* Subtle glass reflection overlay */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/[0.04] via-transparent to-black/60 pointer-events-none" />
       </div>
 
       {/* Main Content Container - Mobile First (Max 580px width) */}
-      <div className="relative z-10 max-w-xl mx-auto px-4 pt-8 md:pt-12 sm:px-6 page-enter">
+      <div className={`relative z-10 max-w-xl mx-auto px-4 pt-8 md:pt-12 sm:px-6 content-reveal ${booting ? '' : 'is-revealed'}`}>
 
         {/* HEADER / PROFILE SECTION */}
-        <header className="flex flex-col items-center text-center">
+        <header className="flex flex-col items-center text-center reveal">
           {/* Logo with Liquid Glass Aura Ring.
               Frame-nya disembunyikan selama preloader; aura & glow baru
               menyala lembut setelah emblem mendarat, supaya tidak "ngepop". */}
@@ -442,7 +561,7 @@ export default function App() {
           </div>
 
           {/* Title & Description */}
-          <h1 className="mt-3.5 text-2xl sm:text-3xl font-extrabold text-white tracking-tight drop-shadow-md">
+          <h1 className="mt-3.5 text-2xl sm:text-3xl font-extrabold tracking-tight hero-title">
             Jaringan Dokumentasi & Informasi Hukum (JDIH)
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-slate-300/90 max-w-md font-medium">
@@ -454,7 +573,7 @@ export default function App() {
         </header>
 
         {/* QUICK CONTACTS & WHATSAPP / GMAIL SECTION */}
-        <section className="mt-7 space-y-3" aria-label="Media resmi Senat Mahasiswa">
+        <section className="mt-7 space-y-3 reveal" aria-label="Media resmi Senat Mahasiswa">
           <div className="flex items-center px-1">
             <span className="text-[11px] uppercase tracking-wider font-bold text-slate-300 flex items-center gap-1.5">
               <PhoneCall className="w-3.5 h-3.5 text-purple-300" />
@@ -582,7 +701,7 @@ export default function App() {
         </section>
 
         {/* REAL-TIME SEARCH & FILTER CONTROLS */}
-        <section className="mt-5 sticky top-2 z-20" aria-label="Pencarian dan Filter Dokumen">
+        <section className="mt-5 sticky top-2 z-20 reveal reveal--soft" aria-label="Pencarian dan Filter Dokumen">
           <div className="glass-surface p-2.5 rounded-2xl border border-white/15 shadow-xl backdrop-blur-2xl">
             {/* Search Input Box */}
             <div className="relative flex items-center">
@@ -668,7 +787,7 @@ export default function App() {
         </section>
 
         {/* ACCORDION CATEGORIES (<details> & <summary> Native Implementation) */}
-        <main className="mt-5 space-y-3.5" aria-label="Daftar Dokumen Hukum">
+        <main className="mt-5 space-y-3.5 reveal" aria-label="Daftar Dokumen Hukum">
           {filteredCategories.length === 0 ? (
             /* Empty State */
             <div className="glass-surface p-8 rounded-2xl text-center border border-white/10 space-y-3">
@@ -728,8 +847,10 @@ export default function App() {
                   </div>
                 </summary>
 
-                {/* Accordion Content Panel (Document Cards) */}
-                <div className="px-3 pb-3.5 pt-1 space-y-2.5 border-t border-white/5 bg-black/15">
+                {/* Accordion Content Panel (Document Cards) — dibungkus grid
+                    agar tinggi bisa dianimasikan mulus saat <details> dibuka */}
+                <div className="accordion-grid">
+                  <div className="accordion-grid__inner px-3 pb-3.5 pt-1 space-y-2.5 border-t border-white/5 bg-black/15">
                   {category.documents.map((doc) => (
                     <article
                       key={doc.id}
@@ -795,6 +916,7 @@ export default function App() {
                       </div>
                     </article>
                   ))}
+                  </div>
                 </div>
               </details>
             ))
@@ -802,7 +924,7 @@ export default function App() {
         </main>
 
         {/* NOTICE / DISCLAIMER BANNER */}
-        <section className="mt-6" aria-label="Pemberitahuan Hak Cipta & Akses">
+        <section className="mt-6 reveal" aria-label="Pemberitahuan Hak Cipta & Akses">
           <div className="flex items-start gap-2.5 rounded-lg border-l-[3px] border-rose-400/70 bg-rose-500/[0.07] py-3 pl-3.5 pr-3">
             <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-rose-300" />
             <p className="text-[11px] leading-relaxed text-slate-300/85">
@@ -814,7 +936,7 @@ export default function App() {
         </section>
 
         {/* FOOTER */}
-        <footer className="mt-10 text-center space-y-1.5 border-t border-white/5 pt-6 text-[11px] text-slate-400">
+        <footer className="mt-10 text-center space-y-1.5 border-t border-white/5 pt-6 text-[11px] text-slate-400 reveal">
           <div className="mb-3 flex items-center justify-center gap-2 text-[10px] font-medium tracking-wide text-slate-400">
             <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">
               {libraryStats.documents} dokumen
