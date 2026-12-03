@@ -7,6 +7,10 @@
   "devCommand": "npm run dev",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/gemini.js"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
