@@ -163,6 +163,7 @@ const PRELOADER_FLY_MS = 700;
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('SEMUA');
   const [activeModalDoc, setActiveModalDoc] = useState<LegalDocument | null>(null);
   const [isCopiedToast, setIsCopiedToast] = useState(false);
