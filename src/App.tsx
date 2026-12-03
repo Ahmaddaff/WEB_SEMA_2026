@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { DOCUMENT_CATEGORIES, LegalDocument } from './data/documentsData';
 import { filterDocuments, normalizeText } from './utils/documentSearch';
+import AssistantPanel from './components/AssistantPanel';
 
 /**
  * Logo brand resmi. Aset sudah diproses dari sumber aslinya:
