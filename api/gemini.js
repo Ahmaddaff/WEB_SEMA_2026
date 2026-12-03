@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     const response = await ai.models.generateContent({
       model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       contents: question,
-      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.2, maxOutputTokens: 512 },
+      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.2, maxOutputTokens: 512, abortSignal: AbortSignal.timeout(15000) },
     });
     const answer = response.text || 'Maaf, belum ada jawaban yang bisa saya berikan.';
     return res.status(200).json({ answer });
