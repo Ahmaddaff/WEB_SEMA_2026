@@ -1103,6 +1103,16 @@ export default function App() {
         </div>
       )}
       </div>
+      <button
+        type="button"
+        onClick={() => setAssistantOpen(true)}
+        aria-label="Buka asisten hukum SEMA"
+        title="Tanya dokumen hukum dengan Gemini"
+        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-purple-600/90 px-4 py-3 text-xs font-bold text-white shadow-xl backdrop-blur hover:bg-purple-600 transition-all"
+      >
+        ✨ Asisten Hukum
+      </button>
+      <AssistantPanel open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </>
   );
 }
