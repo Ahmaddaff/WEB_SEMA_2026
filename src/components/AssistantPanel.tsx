@@ -18,7 +18,9 @@ export default function AssistantPanel({ open, onClose }: Props) {
   const [recent, setRecent] = useState<string[]>(() => loadHistory());
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
   useEffect(() => {
     if (!open) return;
@@ -106,7 +108,7 @@ export default function AssistantPanel({ open, onClose }: Props) {
         )}
 
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center gap-2 pt-2 border-t border-white/10">
-          <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
+          <input ref={inputRef} type="text" value={input} onChange={(e) => setInput(e.target.value)}
                  placeholder="Tanyakan dokumen hukum…"
                  aria-label="Pertanyaan untuk asisten"
                  className="flex-1 bg-black/30 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 border border-white/10 focus:outline-none focus:border-purple-400/60" />
