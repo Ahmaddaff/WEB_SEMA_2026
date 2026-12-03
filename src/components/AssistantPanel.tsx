@@ -112,7 +112,7 @@ export default function AssistantPanel({ open, onClose }: Props) {
                  className="flex-1 bg-black/30 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 border border-white/10 focus:outline-none focus:border-purple-400/60" />
           <button type="submit" disabled={loading || !input.trim()}
                   aria-label="Kirim pertanyaan"
-                  className="p-2 rounded-xl bg-purple-600/60 text-white disabled:opacity-40 hover:bg-purple-600">
+                  className="p-2 rounded-xl bg-purple-600/60 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-purple-600">
             <Send className="w-4 h-4" />
           </button>
         </form>
