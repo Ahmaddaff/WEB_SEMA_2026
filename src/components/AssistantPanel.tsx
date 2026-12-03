@@ -28,7 +28,7 @@ export default function AssistantPanel({ open, onClose }: Props) {
   }, [open, onClose]);
 
   async function send(question: string) {
-    const q = question.trim();
+    const q = question.trim().slice(0, 1000);
     if (!q || loading) return;
     setMessages(prev => [...prev, { role: 'user', text: q }]);
     setInput('');
