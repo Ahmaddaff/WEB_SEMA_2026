@@ -1,0 +1,7 @@
+{
+  "name": "jdih-sema-assistant-api",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test gemini.test.js" },
+  "dependencies": { "@google/genai": "^2.4.0" }
+}
