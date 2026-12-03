@@ -326,6 +326,12 @@ export default function App() {
         return;
       }
 
+      if (e.key === 'a' && !typing && !activeModalDoc && !assistantOpen) {
+        e.preventDefault();
+        setAssistantOpen(true);
+        return;
+      }
+
       if (e.key === 'Escape') {
         if (activeModalDoc) {
           setActiveModalDoc(null);
@@ -337,7 +343,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeModalDoc, searchQuery]);
+  }, [activeModalDoc, searchQuery, assistantOpen]);
 
   // Statistik ringkas untuk footer
   const libraryStats = useMemo(() => {
